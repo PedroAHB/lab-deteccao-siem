@@ -9,8 +9,8 @@ A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` signif
 | Integrações de fábrica ativas | padrão, mais as necessárias para Sysmon, PowerShell e Defender | a registrar |
 | Ubuntu Server | 24.04 LTS | 24.04.5 LTS, kernel 6.8.0-163-generic (22/12/2026) |
 | Windows 11 Enterprise (versão e build) | avaliação atual | Enterprise Evaluation 26H2, build 26300.10251 (22/12/2026) |
-| Sysmon | versão atual | a registrar |
-| SHA-256 do `sysmon-lab.xml` | o do arquivo usado na instalação | a registrar |
+| Sysmon | versão atual | 15.31 (22/12/2026) |
+| SHA-256 do `sysmon-lab.xml` | o do arquivo usado na instalação | `c25d82c62ad0745f8bbf10bc4b52658bc9a4e9b93374393f3b2fc90462d3b3d5` |
 | Microsoft Defender (plataforma e assinaturas) | as do dia do congelamento | a registrar |
 | Invoke-AtomicRedTeam | 2.3.0 | a registrar |
 | Commit dos testes do Atomic Red Team | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6` | a registrar |
