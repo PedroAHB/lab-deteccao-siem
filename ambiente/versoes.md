@@ -14,8 +14,8 @@ A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` signif
 | Microsoft Defender (plataforma e assinaturas) | as do dia do congelamento | a registrar |
 | Invoke-AtomicRedTeam | 2.3.0 | a registrar |
 | Commit dos testes do Atomic Red Team | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6` | a registrar |
-| Kali | 2026.1 | a registrar |
-| NetExec | versão do Kali | a registrar |
+| Kali | 2026.1 | 2026.2, kernel 6.19.14+kali-amd64 (22/12/2026) |
+| NetExec | versão do Kali | 1.5.1, pacote 1.5.1-0kali2 (22/12/2026) |
 | VirtualBox | 7.2.24 | 7.2.24 |
 | MITRE ATT&CK | v20.1 | a registrar |
 
