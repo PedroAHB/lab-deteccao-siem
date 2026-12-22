@@ -1,0 +1,15 @@
+<Sysmon schemaversion="4.50">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <EventFiltering>
+    <!-- Evento 1: registra todo processo criado -->
+    <ProcessCreate onmatch="exclude" />
+    <!-- Evento 10: só quando o alvo é o LSASS -->
+    <ProcessAccess onmatch="include">
+      <TargetImage condition="is">C:\Windows\System32\lsass.exe</TargetImage>
+    </ProcessAccess>
+    <!-- Eventos 12 a 14: chaves Run e RunOnce -->
+    <RegistryEvent onmatch="include">
+      <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+    </RegistryEvent>
+  </EventFiltering>
+</Sysmon>

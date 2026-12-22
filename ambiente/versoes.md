@@ -1,0 +1,24 @@
+# Versões do laboratório
+
+A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` significa que o item ainda não foi instalado ou conferido.
+
+| Item | Previsto | Instalado |
+|---|---|---|
+| Wazuh (manager, indexer, dashboard e agente) | 5.0.0 | a registrar |
+| Conteúdo CTI: `local_offset` das regras e data | o do dia do congelamento | a registrar |
+| Integrações de fábrica ativas | padrão, mais as necessárias para Sysmon, PowerShell e Defender | a registrar |
+| Ubuntu Server | 24.04 LTS | a registrar |
+| Windows 11 Enterprise (versão e build) | avaliação atual | a registrar |
+| Sysmon | versão atual | a registrar |
+| SHA-256 do `sysmon-lab.xml` | o do arquivo usado na instalação | a registrar |
+| Microsoft Defender (plataforma e assinaturas) | as do dia do congelamento | a registrar |
+| Invoke-AtomicRedTeam | 2.3.0 | a registrar |
+| Commit dos testes do Atomic Red Team | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6` | a registrar |
+| Kali | 2026.1 | a registrar |
+| NetExec | versão do Kali | a registrar |
+| VirtualBox | 7.2.24 | 7.2.24 |
+| MITRE ATT&CK | v20.1 | a registrar |
+
+## Resultado do piloto
+
+A registrar: provas A a D, caminho usado para a regra própria e decisão entre Wazuh 5.0 e 4.14.
