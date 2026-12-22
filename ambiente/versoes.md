@@ -7,8 +7,8 @@ A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` signif
 | Wazuh (manager, indexer, dashboard e agente) | 5.0.0 | a registrar |
 | Conteúdo CTI: `local_offset` das regras e data | o do dia do congelamento | a registrar |
 | Integrações de fábrica ativas | padrão, mais as necessárias para Sysmon, PowerShell e Defender | a registrar |
-| Ubuntu Server | 24.04 LTS | a registrar |
-| Windows 11 Enterprise (versão e build) | avaliação atual | a registrar |
+| Ubuntu Server | 24.04 LTS | 24.04.5 LTS, kernel 6.8.0-163-generic (22/12/2026) |
+| Windows 11 Enterprise (versão e build) | avaliação atual | Enterprise Evaluation 26H2, build 26300.10251 (22/12/2026) |
 | Sysmon | versão atual | a registrar |
 | SHA-256 do `sysmon-lab.xml` | o do arquivo usado na instalação | a registrar |
 | Microsoft Defender (plataforma e assinaturas) | as do dia do congelamento | a registrar |
