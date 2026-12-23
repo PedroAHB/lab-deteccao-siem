@@ -12,8 +12,8 @@ A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` signif
 | Sysmon | versão atual | 15.31 (22/12/2026) |
 | SHA-256 do `sysmon-lab.xml` | o do arquivo usado na instalação | `c25d82c62ad0745f8bbf10bc4b52658bc9a4e9b93374393f3b2fc90462d3b3d5` |
 | Microsoft Defender (plataforma e assinaturas) | as do dia do congelamento | a registrar |
-| Invoke-AtomicRedTeam | 2.3.0 | a registrar |
-| Commit dos testes do Atomic Red Team | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6` | a registrar |
+| Invoke-AtomicRedTeam | 2.3.0 | 2.3.0, com powershell-yaml 0.4.12 (22/12/2026) |
+| Commit dos testes do Atomic Red Team | `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6` | o mesmo; sete arquivos em `C:\AtomicRedTeam`, pré-requisitos atendidos sem internet (22/12/2026) |
 | Kali | 2026.1 | 2026.2, kernel 6.19.14+kali-amd64 (22/12/2026) |
 | NetExec | versão do Kali | 1.5.1, pacote 1.5.1-0kali2 (22/12/2026) |
 | VirtualBox | 7.2.24 | 7.2.24 |
