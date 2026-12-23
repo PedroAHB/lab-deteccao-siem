@@ -21,4 +21,17 @@ A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` signif
 
 ## Resultado do piloto
 
-A registrar: provas A a D, caminho usado para a regra própria e decisão entre Wazuh 5.0 e 4.14.
+Executado em 22/12/2026.
+
+| Prova | O que verifica | Resultado |
+|---|---|---|
+| A | Os eventos chegam ao Wazuh | aprovada: Sysmon 1 do `whoami` e Security 4625 |
+| B | Os campos têm os valores do Windows | aprovada: ver `campos.md` |
+| C | Uma regra própria é promovida até o Custom | aprovada, sem erro |
+| D | A regra própria gera um finding | aprovada: `whoami` às 21:40:16, finding visível às 21:41:31 |
+
+- **Caminho usado:** A, sem copiar decodificadores. A regra própria usa os eventos já decodificados pela integração de fábrica `windows`.
+- **Dois findings por execução:** a regra do piloto casou com o início (Sysmon 1) e o fim (Sysmon 5) do mesmo processo. As regras definitivas precisam filtrar `event.code`.
+- **Limitação:** o finding não guarda a hora em que foi criado. O tempo de detecção terá de ser medido de outra forma.
+
+**Decisão (22/12/2026): o laboratório segue com o Wazuh 5.0.** A alternativa era a 4.14, caso alguma prova falhasse.

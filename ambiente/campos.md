@@ -12,7 +12,9 @@ Correspondência entre o que o Windows registra e o nome do campo no Wazuh. Uma 
 | Security 4625 | resultado: falha | `event.outcome` | `failure` (`event.action` = `authentication-failure`) |
 | Security 4624 | resultado: sucesso | `event.outcome` | `success` (`event.action` vem vazio) |
 | Sysmon 1, Security 4625 e 4624 | hora do evento | `event.start` | igual ao Windows, em milissegundos |
-| Finding | hora de criação | a registrar | |
+| Finding | hora de criação | não existe | `@timestamp` e `event.start` são copiados do evento |
+| Finding | nome da regra | `wazuh.rule.title` | `Piloto - whoami executado` |
+| Finding | espaço que decodificou o evento | `wazuh.space.name` | `standard`, mesmo com regra própria |
 
 ## O que o piloto mostrou
 
