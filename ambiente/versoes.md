@@ -17,7 +17,18 @@ A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` signif
 | Kali | 2026.1 | 2026.2, kernel 6.19.14+kali-amd64 (22/12/2026) |
 | NetExec | versão do Kali | 1.5.1, pacote 1.5.1-0kali2 (22/12/2026) |
 | VirtualBox | 7.2.24 | 7.2.24 |
-| MITRE ATT&CK | v20.1 | a registrar |
+| MITRE ATT&CK | v20.1 | não se instala; é a versão de referência das técnicas |
+
+## Snapshots-base
+
+Criados em 23/12/2026, com as VMs desligadas pelo próprio sistema.
+
+| Snapshot | VM | Conteúdo |
+|---|---|---|
+| `base-wazuh` | `lab-wazuh` | conteúdo de detecção congelado |
+| `base-windows` | `lab-windows` | agente, Sysmon, auditoria e Atomic Red Team prontos; Defender ligado |
+
+A restauração do `base-windows` foi testada no mesmo dia. O arquivo criado depois do snapshot sumiu, o agente voltou ativo com o mesmo ID, sem duplicata, e um `whoami` novo chegou ao Wazuh. O `base-wazuh` ainda não foi restaurado. Os relógios das três VMs diferiam em menos de 0,3 segundo.
 
 ## Resultado do piloto
 
