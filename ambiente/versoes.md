@@ -4,7 +4,7 @@ A coluna "Instalado" só recebe o que foi lido na máquina. `a registrar` signif
 
 | Item | Previsto | Instalado |
 |---|---|---|
-| Wazuh (manager, indexer, dashboard e agente) | 5.0.0 | dashboard e agente 5.0.0 (22/12/2026); manager e indexer a conferir |
+| Wazuh (manager, indexer, dashboard e agente) | 5.0.0 | 5.0.0 nos quatro; pacotes do servidor 5.0.0-1 (22/12/2026) |
 | Conteúdo CTI: `local_offset` das regras e data | o do dia do congelamento | a registrar |
 | Integrações de fábrica ativas | padrão, mais as necessárias para Sysmon, PowerShell e Defender | 28 de 135, já ativas na instalação (22/12/2026). As de Windows: `windows`, `windows-sysmon`, `windows-security`, `windows-powershell`, `windows-defender` e `windows-system` |
 | Ubuntu Server | 24.04 LTS | 24.04.5 LTS, kernel 6.8.0-163-generic (22/12/2026) |
