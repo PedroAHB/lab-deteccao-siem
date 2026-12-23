@@ -24,6 +24,7 @@ Teste de 22/12/2026: um `whoami` na `lab-windows` e dois logins SMB da `lab-kali
 - **Conta:** `user.name` também trouxe `lab-alvo` nos dois logins. Nos logons de serviço, porém, ele traz a conta que pediu o logon (`LAB-WINDOWS$`). Por isso as regras próprias vão usar `user.target.name`.
 - **Índice:** Sysmon e Security ficam em `wazuh-events-v5-system-activity`, com `wazuh.integration.name` igual a `windows`.
 - **Cópias:** nenhuma. Cada evento conferido apareceu uma vez no Wazuh.
+- **Ruído do Atomic Red Team:** o `Invoke-AtomicTest` roda um `whoami` por teste, mesmo só com `-CheckPrereqs` (visto em 23/12/2026). Esse `whoami` não faz parte do ataque e não deve contar como detecção.
 
 | Tentativa | 4625 `lab-alvo` | 4624 `lab-alvo` | 4624 `ANONYMOUS LOGON` |
 |---|---|---|---|
