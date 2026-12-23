@@ -4,11 +4,28 @@ Correspondência entre o que o Windows registra e o nome do campo no Wazuh. Uma 
 
 | Evento | Campo no Windows | Campo no Wazuh | Valor conferido |
 |---|---|---|---|
-| Sysmon 1 | `Image` | a registrar | |
-| Sysmon 1 | `CommandLine` | a registrar | |
-| Sysmon 1 | canal de origem | a registrar | |
-| Security 4625 e 4624 | `IpAddress` | a registrar | |
-| Security 4625 e 4624 | `TargetUserName` | a registrar | |
-| Security 4625 | resultado: falha | a registrar | |
-| Security 4624 | resultado: sucesso | a registrar | |
+| Sysmon 1 | `Image` | `process.executable` | `C:\Windows\System32\whoami.exe` |
+| Sysmon 1 | `CommandLine` | `process.command_line` | `"C:\WINDOWS\system32\whoami.exe"` |
+| Sysmon 1 | canal de origem | `event.dataset` | `sysmon` |
+| Security 4625 e 4624 | `IpAddress` | `source.ip` | `10.10.10.30` |
+| Security 4625 e 4624 | `TargetUserName` | `user.target.name` | `lab-alvo` |
+| Security 4625 | resultado: falha | `event.outcome` | `failure` (`event.action` = `authentication-failure`) |
+| Security 4624 | resultado: sucesso | `event.outcome` | `success` (`event.action` vem vazio) |
+| Sysmon 1, Security 4625 e 4624 | hora do evento | `event.start` | igual ao Windows, em milissegundos |
 | Finding | hora de criação | a registrar | |
+
+## O que o piloto mostrou
+
+Teste de 22/12/2026: um `whoami` na `lab-windows` e dois logins SMB da `lab-kali` com a conta `lab-alvo`, um com senha errada e um com a correta.
+
+- **Hora:** `@timestamp` é a hora em que o evento chegou ao Wazuh, de 0,4 a 8,4 segundos depois do evento. A hora real está em `event.start`.
+- **Conta:** `user.name` também trouxe `lab-alvo` nos dois logins. Nos logons de serviço, porém, ele traz a conta que pediu o logon (`LAB-WINDOWS$`). Por isso as regras próprias vão usar `user.target.name`.
+- **Índice:** Sysmon e Security ficam em `wazuh-events-v5-system-activity`, com `wazuh.integration.name` igual a `windows`.
+- **Cópias:** nenhuma. Cada evento conferido apareceu uma vez no Wazuh.
+
+| Tentativa | 4625 `lab-alvo` | 4624 `lab-alvo` | 4624 `ANONYMOUS LOGON` |
+|---|---|---|---|
+| Senha errada | 1 | 0 | 1 |
+| Senha correta | 0 | 1 | 1 |
+
+Cada tentativa também gera um logon anônimo com sucesso, mesmo com a senha errada. A detecção de força bruta precisa ignorá-lo.
