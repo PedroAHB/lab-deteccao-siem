@@ -32,3 +32,26 @@ Teste de 22/12/2026: um `whoami` na `lab-windows` e dois logins SMB da `lab-kali
 | Senha correta | 0 | 1 | 1 |
 
 Cada tentativa também gera um logon anônimo com sucesso, mesmo com a senha errada. A detecção de força bruta precisa ignorá-lo.
+
+## Campos lidos nos eventos já recebidos
+
+Leitura de 23/12/2026, só no Wazuh. Falta comparar com o Visualizador de Eventos, o que será feito na linha de base.
+
+| Evento | O que mostra | Campo no Wazuh | Exemplo |
+|---|---|---|---|
+| Sysmon 10 | processo que abriu | `process.executable` | `C:\WINDOWS\system32\svchost.exe` |
+| Sysmon 10 | processo aberto | `file.path` | `C:\WINDOWS\system32\lsass.exe` |
+| Sysmon 10 | acesso pedido (`GrantedAccess`) | `event.reason` | `0x1000` |
+| Sysmon 13 | chave e valor gravados | `registry.path` | `HKU\...\CurrentVersion\Run\MicrosoftEdgeAutoLaunch_...` |
+| Sysmon 13 | conteúdo gravado | `registry.data.strings` | caminho do `msedge.exe` |
+| PowerShell 4104 | texto do script | `message` | campo de texto, não exato |
+| Security 4702 | nome da tarefa alterada | não aparece | só `event.action` = `scheduled-task-modified` |
+| Defender 5007 | configuração alterada | `registry.path` | `HKLM\SOFTWARE\Microsoft\Windows Defender\...` |
+
+Todos ficam em `wazuh-events-v5-system-activity`. O `event.dataset` é `sysmon`, `security`, `powershell-operational` ou `defender`.
+
+## Um login, dois eventos
+
+Quando um administrador entra no Windows, o sistema grava dois eventos 4624 no mesmo segundo: um da sessão com privilégio elevado (`ElevatedToken=%%1842` em `event.reason`) e outro da sessão comum (`%%1843`).
+
+No login de 23/12/2026 às 12:28:39 UTC, os dois eventos chegaram ao Wazuh, mas houve um só finding de fábrica, o da sessão comum. O motivo ainda não foi investigado. Por isso, o número de findings não serve para contar logins: a contagem é feita nos eventos.
