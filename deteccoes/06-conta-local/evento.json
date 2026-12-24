@@ -1,0 +1,20 @@
+{
+  "event": {
+    "code": "4720",
+    "action": "user-created",
+    "reason": "SubjectLogonId=0x3c5070",
+    "start": "2026-12-24T13:06:40.953Z",
+    "dataset": "security"
+  },
+  "user": {
+    "name": "lab-operador",
+    "target": {
+      "name": "T1136.001_CMD"
+    }
+  },
+  "host": { "name": "lab-windows" },
+  "wazuh": {
+    "agent": { "name": "lab-windows" },
+    "rule": { "title": "Lab 06 - Conta local criada", "level": "medium" }
+  }
+}

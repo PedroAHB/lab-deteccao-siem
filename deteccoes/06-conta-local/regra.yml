@@ -1,0 +1,19 @@
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
+# Editor (espaco Draft) e promovida ate o espaco Custom; o painel usa um formato
+# proprio (metadata.title, logsource.product). Este arquivo documenta a regra de
+# forma portavel.
+title: Lab 06 - Conta local criada
+status: experimental
+description: Conta local criada no Windows (evento 4720); mostra a conta nova e quem criou.
+logsource:
+  product: lab-windows
+detection:
+  selection:
+    event.code: 4720
+  condition: selection
+falsepositives:
+  - Um administrador criando uma conta legitimamente
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1136.001
