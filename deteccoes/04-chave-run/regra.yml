@@ -1,0 +1,20 @@
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
+# Editor (espaco Draft), promovida ate o espaco Custom e ligada no detector
+# lab-windows-proprias; o painel usa um formato proprio (metadata.title,
+# logsource.product). Este arquivo documenta a regra de forma portavel.
+title: Lab 04 - Persistencia chave Run
+status: experimental
+description: Persistencia por chave Run (Sysmon evento 13); valor novo em CurrentVersion\Run, com o processo e o usuario.
+logsource:
+  product: lab-windows
+detection:
+  selection:
+    event.code: 13
+    registry.path|contains: 'CurrentVersion\Run\'
+  condition: selection
+falsepositives:
+  - Instalador ou software legitimo que registra um valor em Run
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1547.001

@@ -1,0 +1,18 @@
+{
+  "event": {
+    "code": "13",
+    "action": "registry-value-modified",
+    "dataset": "sysmon",
+    "start": "2026-12-24T22:40:16.734Z"
+  },
+  "registry": {
+    "path": "HKU\\S-1-5-21-...-1001\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\LabPersist3"
+  },
+  "process": { "name": "reg.exe" },
+  "user": { "name": "lab-operador" },
+  "host": { "name": "lab-windows" },
+  "wazuh": {
+    "agent": { "name": "lab-windows" },
+    "rule": { "title": "Lab 04 - Persistencia chave Run", "level": "medium" }
+  }
+}
