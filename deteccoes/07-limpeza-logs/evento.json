@@ -1,0 +1,23 @@
+{
+  "event": {
+    "code": "1",
+    "action": "started",
+    "dataset": "sysmon",
+    "start": "2026-12-24T17:51:37.902Z"
+  },
+  "process": {
+    "name": "wevtutil.exe",
+    "pid": 1436,
+    "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" cl System",
+    "parent": {
+      "name": "powershell.exe",
+      "pid": 6676
+    }
+  },
+  "user": { "name": "lab-operador" },
+  "host": { "name": "lab-windows" },
+  "wazuh": {
+    "agent": { "name": "lab-windows" },
+    "rule": { "title": "Lab 07 - Limpeza de logs", "level": "high" }
+  }
+}

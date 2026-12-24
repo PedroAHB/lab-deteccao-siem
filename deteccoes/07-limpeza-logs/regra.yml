@@ -1,0 +1,21 @@
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
+# Editor (espaco Draft), promovida ate o espaco Custom e ligada no detector
+# lab-windows-proprias; o painel usa um formato proprio (metadata.title,
+# logsource.product). Este arquivo documenta a regra de forma portavel.
+title: Lab 07 - Limpeza de logs
+status: experimental
+description: Limpeza de log de eventos com wevtutil (Sysmon evento 1); mostra qual processo limpou, o que o 104/1102 nao traz.
+logsource:
+  product: lab-windows
+detection:
+  selection:
+    process.name: wevtutil.exe
+    process.command_line|contains: cl
+  condition: selection
+falsepositives:
+  - Administrador limpando logs legitimamente
+  - Comando wevtutil com um nome de log que contenha "cl" (ex.: CloudStore)
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001
