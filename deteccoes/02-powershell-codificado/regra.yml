@@ -1,0 +1,21 @@
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
+# Editor (espaco Draft), promovida ate o espaco Custom e ligada no detector
+# lab-windows-proprias; o painel usa um formato proprio (metadata.title,
+# logsource.product). Este arquivo documenta a regra de forma portavel.
+title: Lab 02 - PowerShell codificado
+status: experimental
+description: PowerShell executado com -EncodedCommand (Sysmon evento 1); execucao codificada que a regra de fabrica nao detecta.
+logsource:
+  product: lab-windows
+detection:
+  selection:
+    event.code: 1
+    process.name: powershell.exe
+    process.command_line|contains: '-EncodedCommand'
+  condition: selection
+falsepositives:
+  - Ferramentas de administracao ou instaladores que usam -EncodedCommand legitimamente
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001

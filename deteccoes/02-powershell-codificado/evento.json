@@ -1,0 +1,18 @@
+{
+  "event": {
+    "code": "1",
+    "action": "started",
+    "dataset": "sysmon",
+    "start": "2026-12-25T15:33:53.270Z"
+  },
+  "process": {
+    "name": "powershell.exe",
+    "command_line": "\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -EncodedCommand VwByAGkAdAB1AC0ASABvAHMAdAAgAEwAYQBiAEUAbgBjAFQAZQBzADMA"
+  },
+  "user": { "name": "lab-operador" },
+  "host": { "name": "lab-windows" },
+  "wazuh": {
+    "agent": { "name": "lab-windows" },
+    "rule": { "title": "Lab 02 - PowerShell codificado", "level": "high" }
+  }
+}
