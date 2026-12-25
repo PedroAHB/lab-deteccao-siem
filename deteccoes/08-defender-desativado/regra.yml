@@ -1,0 +1,19 @@
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
+# Editor (espaco Draft), promovida ate o espaco Custom e ligada no detector
+# lab-windows-proprias; o painel usa um formato proprio (metadata.title,
+# logsource.product). Este arquivo documenta a regra de forma portavel.
+title: Lab 08 - Defender desativado
+status: experimental
+description: Protecao em tempo real do Defender desligada (evento 5001); tentativa de cegar o antivirus.
+logsource:
+  product: lab-windows
+detection:
+  selection:
+    event.code: 5001
+  condition: selection
+falsepositives:
+  - Administrador ou ferramenta desligando o Defender por manutencao
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1562.001

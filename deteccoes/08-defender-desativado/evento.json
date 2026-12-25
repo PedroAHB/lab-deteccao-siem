@@ -1,0 +1,12 @@
+{
+  "event": {
+    "code": "5001",
+    "action": "real-time-protection-disabled",
+    "start": "2026-12-25T16:37:29.541Z"
+  },
+  "host": { "name": "lab-windows" },
+  "wazuh": {
+    "agent": { "name": "lab-windows" },
+    "rule": { "title": "Lab 08 - Defender desativado", "level": "high" }
+  }
+}
