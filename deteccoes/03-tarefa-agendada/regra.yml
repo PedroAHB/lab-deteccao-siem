@@ -1,0 +1,20 @@
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
+# Editor (espaco Draft), promovida ate o espaco Custom e ligada no detector
+# lab-windows-proprias; o painel usa um formato proprio (metadata.title,
+# logsource.product). Este arquivo documenta a regra de forma portavel.
+title: Lab 03 - Tarefa agendada
+status: experimental
+description: Tarefa agendada criada no Windows (evento 4698); mostra quem criou e quando.
+logsource:
+  product: lab-windows
+detection:
+  selection:
+    event.code: 4698
+  condition: selection
+falsepositives:
+  - Instalador, administrador ou o proprio Windows criando uma tarefa legitima
+level: medium
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005
