@@ -1,0 +1,15 @@
+{
+  "_nota": "Exemplo de acesso NORMAL ao LSASS (nao dispara). O acesso malicioso, com PROCESS_VM_READ, foi prevenido e nao chegou a ocorrer neste host - ver o README.",
+  "event": {
+    "code": "10",
+    "reason": "0x1000",
+    "start": "2026-12-25T17:30:33.260Z"
+  },
+  "process": { "name": "svchost.exe" },
+  "file": { "path": "C:\\WINDOWS\\system32\\lsass.exe" },
+  "host": { "name": "lab-windows" },
+  "wazuh": {
+    "agent": { "name": "lab-windows" },
+    "rule": { "title": "Lab 05 - Acesso ao LSASS", "level": "high" }
+  }
+}

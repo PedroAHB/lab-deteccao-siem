@@ -1,0 +1,32 @@
+# Regra em formato Sigma, documentada de forma portavel. Nesta lab-windows a regra
+# NAO foi implantada no detector, porque o ataque e totalmente prevenido pelo host
+# (Defender ASR + LSA Protection) e nao gera o evento Sysmon 10 que ela detectaria.
+# Fica como referencia e camada de reserva para hosts sem a LSA Protection.
+#
+# A ideia: o lsass e aberto o tempo todo por processos legitimos, mas sempre com um
+# conjunto conhecido de acessos (nenhum inclui leitura de memoria). A regra dispara
+# quando o GrantedAccess NAO e um desses valores conhecidos - caso do dump, que pede
+# PROCESS_VM_READ (0x0010).
+title: Lab 05 - Acesso ao LSASS
+status: experimental
+description: Acesso ao lsass.exe (Sysmon 10) com um GrantedAccess fora do conjunto normal; sinal de tentativa de roubo de credenciais (inclui PROCESS_VM_READ).
+logsource:
+  product: lab-windows
+detection:
+  selection:
+    event.code: 10
+    file.path|endswith: lsass.exe
+  normal:
+    event.reason:
+      - '0x1000'
+      - '0x2000'
+      - '0x3000'
+      - '0x100000'
+      - '0x101000'
+  condition: selection and not normal
+falsepositives:
+  - Um novo processo legitimo do sistema que abra o lsass com um acesso ainda nao catalogado
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1003.001
