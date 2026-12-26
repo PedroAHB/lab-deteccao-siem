@@ -47,7 +47,30 @@ O que acontece antes de o agente começar a ler não aparece no Wazuh. Um ataque
 
 ## Por que três desses findings são normais
 
-A escrever.
+Os três têm nome assustador. O que muda a leitura é a mesma pergunta: **qual programa fez isso, e isso combina com o trabalho dele?**
+
+### 1. Files searched for passwords (alta)
+
+- **O que parece:** alguém procurando senhas em arquivos.
+- **O que foi:** um script exportou a política de segurança do Windows com o `secedit` e procurou nela o texto `PasswordHistorySize`. Isso é o nome de uma configuração, quantas senhas antigas o Windows lembra, e não uma senha. A regra viu a palavra "password" e disparou.
+- **Como confirmei:** no mesmo período, nove processos com `secedit` aparecem no Sysmon, todos iniciados pelo `wazuh-agent.exe`, com a conta `SYSTEM`. É o próprio Wazuh conferindo se a máquina está bem configurada.
+- **Quando seria suspeito:** se a busca fosse em documentos do usuário ou se quem iniciou fosse um programa desconhecido.
+
+### 2. Registry Run key persistence set (média)
+
+- **O que parece:** um programa garantindo que vai abrir sozinho a cada logon, como faz um malware.
+- **O que foi:** o Edge gravando a própria inicialização automática, no valor `MicrosoftEdgeAutoLaunch_...`.
+- **Como confirmei:** quem gravou foi o `msedge.exe`, na pasta de instalação dele.
+- **Quando seria suspeito:** se o nome fosse o do Edge, mas quem gravou fosse outro programa. Por isso a exceção da [detecção 04](../deteccoes/04-chave-run/README.md) exige o nome **e** o caminho completo.
+
+### 3. Local accounts listed with net user (baixa)
+
+- **O que parece:** um invasor listando as contas da máquina, um dos primeiros passos depois de entrar.
+- **O que foi:** o comando `net user`, executado duas vezes no mesmo segundo, menos de um minuto depois de a máquina ligar.
+- **Como confirmei:** os dois foram iniciados pelo `wazuh-agent.exe`, com a conta `SYSTEM`. Ninguém digitou nada.
+- **Quando seria suspeito:** se o comando viesse de um terminal aberto por um usuário, ou logo depois de um logon estranho.
+
+**O que levo disso:** a severidade é um ponto de partida, não a resposta. O finding mais grave do dia era o próprio Wazuh trabalhando. Também não dá para ignorar tudo que vem de um programa conhecido, porque um atacante pode imitar o nome dele: o caminho e o processo que iniciou contam mais.
 
 ## Ataques, só com as regras de fábrica
 
