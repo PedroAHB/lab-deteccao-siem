@@ -48,6 +48,8 @@ Execuções em 24/12/2026, com todas as proteções ligadas:
 
 **3 de 3 execuções** geraram o finding da regra própria. A ação legítima (`net user lab-alvo`, apenas consulta) **não** disparou.
 
+As três foram feitas na mesma sessão do Windows, com cerca de 20 segundos entre elas. Tempo de detecção: `não medido`.
+
 ## 7. Falsos positivos
 
 A ação legítima testada foi `net user lab-alvo` (consultar uma conta), que não cria nada e, como esperado, não gerou finding.

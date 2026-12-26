@@ -1,6 +1,6 @@
 # Regra em formato Sigma, documentada de forma portavel. Nesta lab-windows a regra
 # NAO foi implantada no detector, porque o ataque e totalmente prevenido pelo host
-# (Defender ASR + LSA Protection) e nao gera o evento Sysmon 10 que ela detectaria.
+# (antivirus do Defender + LSA Protection) e nao gera o evento Sysmon 10 que ela detectaria.
 # Fica como referencia e camada de reserva para hosts sem a LSA Protection.
 #
 # A ideia: o lsass e aberto o tempo todo por processos legitimos, mas sempre com um

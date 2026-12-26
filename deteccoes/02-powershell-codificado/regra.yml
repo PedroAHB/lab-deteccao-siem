@@ -1,20 +1,34 @@
-# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
-# Editor (espaco Draft), promovida ate o espaco Custom e ligada no detector
-# lab-windows-proprias; o painel usa um formato proprio (metadata.title,
-# logsource.product). Este arquivo documenta a regra de forma portavel.
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela fica no espaco Custom e
+# esta ligada no detector lab-windows-proprias; o painel usa um formato proprio
+# (metadata.title, logsource.product). Este arquivo documenta a regra de forma portavel.
+#
+# O PowerShell aceita qualquer abreviacao de -EncodedCommand (-e, -enc, ...) e o
+# apelido -ec. O campo process.command_line diferencia maiusculas, por isso a lista.
+# O espaco depois de -e e o que evita casar com -ExecutionPolicy.
 title: Lab 02 - PowerShell codificado
 status: experimental
-description: PowerShell executado com -EncodedCommand (Sysmon evento 1); execucao codificada que a regra de fabrica nao detecta.
+description: PowerShell com comando codificado (Sysmon evento 1), inclusive nas formas curtas -e, -ec e -enc. A regra de fabrica nao detecta.
 logsource:
   product: lab-windows
 detection:
   selection:
     event.code: 1
     process.name: powershell.exe
-    process.command_line|contains: '-EncodedCommand'
+    process.command_line|contains:
+      - '-EncodedCommand'
+      - ' -e '
+      - ' -E '
+      - ' -ec '
+      - ' -Ec '
+      - ' -eC '
+      - ' -EC '
+      - ' -en'
+      - ' -En'
+      - ' -eN'
+      - ' -EN'
   condition: selection
 falsepositives:
-  - Ferramentas de administracao ou instaladores que usam -EncodedCommand legitimamente
+  - Ferramentas de administracao ou instaladores que usam comando codificado
 level: high
 tags:
   - attack.execution

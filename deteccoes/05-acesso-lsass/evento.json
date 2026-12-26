@@ -9,7 +9,6 @@
   "file": { "path": "C:\\WINDOWS\\system32\\lsass.exe" },
   "host": { "name": "lab-windows" },
   "wazuh": {
-    "agent": { "name": "lab-windows" },
-    "rule": { "title": "Lab 05 - Acesso ao LSASS", "level": "high" }
+    "agent": { "name": "lab-windows" }
   }
 }

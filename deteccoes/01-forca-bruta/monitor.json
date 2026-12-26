@@ -1,5 +1,5 @@
 {
-  "_comentario": "Representacao legivel do monitor de Alerting criado no painel (Per bucket monitor, Visual editor). O monitor conta as findings da regra de falha, agrupadas por usuario-alvo e host, numa janela de 10 min; dispara com 5 ou mais (força bruta).",
+  "type": "monitor",
   "name": "Lab 01 - Forca bruta com sucesso",
   "monitor_type": "bucket_level_monitor",
   "enabled": true,
@@ -13,18 +13,30 @@
           "query": {
             "bool": {
               "filter": [
-                { "range": { "event.start": { "gte": "now-10m", "lte": "now" } } },
-                { "term": { "wazuh.rule.title": "Lab 01 - Falha de logon pela rede" } }
+                { "range": { "@timestamp": { "gte": "{{period_end}}||-10m", "lte": "{{period_end}}", "format": "epoch_millis" } } },
+                { "terms": { "wazuh.rule.title": ["Lab 01 - Falha de logon pela rede", "Lab 01 - Sucesso de logon pela rede"] } }
               ]
             }
           },
           "aggregations": {
-            "bucket": {
+            "alvo": {
               "composite": {
+                "size": 100,
                 "sources": [
-                  { "user.target.name": { "terms": { "field": "user.target.name" } } },
-                  { "wazuh.agent.name": { "terms": { "field": "wazuh.agent.name" } } }
+                  { "origem": { "terms": { "field": "source.ip" } } },
+                  { "maquina": { "terms": { "field": "wazuh.agent.name" } } },
+                  { "conta": { "terms": { "field": "user.target.name" } } }
                 ]
+              },
+              "aggregations": {
+                "falhas": {
+                  "filter": { "term": { "wazuh.rule.title": "Lab 01 - Falha de logon pela rede" } },
+                  "aggregations": { "primeira": { "min": { "field": "event.start" } } }
+                },
+                "sucessos": {
+                  "filter": { "term": { "wazuh.rule.title": "Lab 01 - Sucesso de logon pela rede" } },
+                  "aggregations": { "ultimo": { "max": { "field": "event.start" } } }
+                }
               }
             }
           }
@@ -35,12 +47,20 @@
   "triggers": [
     {
       "bucket_level_trigger": {
-        "name": "Forca bruta: 5+ falhas de logon pela rede",
-        "severity": "2",
+        "name": "5 ou mais falhas e um sucesso depois",
+        "severity": "1",
         "condition": {
-          "parent_bucket_path": "bucket",
-          "buckets_path": { "_count": "_count" },
-          "script": { "lang": "painless", "source": "params._count > 4" }
+          "parent_bucket_path": "alvo",
+          "buckets_path": {
+            "falhas": "falhas._count",
+            "sucessos": "sucessos._count",
+            "primeira": "falhas>primeira",
+            "ultimo": "sucessos>ultimo"
+          },
+          "script": {
+            "lang": "painless",
+            "source": "params.falhas >= 5 && params.sucessos >= 1 && params.ultimo > params.primeira"
+          }
         },
         "actions": []
       }

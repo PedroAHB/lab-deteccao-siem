@@ -2,13 +2,13 @@
 
 ## 1. Resumo
 
-Detecta a limpeza do log de eventos do Windows com o `wevtutil`. Técnica MITRE ATT&CK **T1070.001** (Indicator Removal: Clear Windows Event Logs), tática **Defense Evasion (TA0005)**. Termina em **finding** (detector `lab-windows-proprias`, a cada 1 minuto).
+Detecta a limpeza do log de eventos do Windows com o `wevtutil`. Técnica MITRE ATT&CK **T1685.005** (Disable or Modify Tools: Clear Windows Event Logs), tática **Defense Impairment (TA0112)**. Era a T1070.001 até o MITRE reorganizar essa parte. Termina em **finding** (detector `lab-windows-proprias`, a cada 1 minuto).
 
 ## 2. O ataque
 
 Depois de agir, o atacante apaga os logs de eventos para destruir rastros — o que fez, quando e como. É um sinal forte, porque limpar o log inteiro quase nunca é uma ação legítima de rotina num endpoint.
 
-- **Teste:** `wevtutil cl System` (limpa o log System). Corresponde ao método do Atomic Red Team T1070.001 ("Clear Logs"), executado direto no terminal administrador.
+- **Teste:** `wevtutil cl System` (limpa o log System). Corresponde ao método do Atomic Red Team (pasta T1070.001, o código antigo) ("Clear Logs"), executado direto no terminal administrador.
 - **Privilégio:** `lab-operador` (administrador — limpar log exige elevação).
 - **Estado das proteções:** todas ligadas. Limpar o log não é bloqueado pelo Defender.
 
@@ -39,7 +39,7 @@ Ou seja, o Wazuh **já cobre bem** esta técnica de fábrica — melhor que a cr
 
 ## 5. Regra própria
 
-Um Sigma que casa com `process.name: wevtutil.exe` **e** `process.command_line` contendo `cl` (o subcomando de limpar), em nível **high**, mapeado em Defense Evasion → T1070.001. Arquivo: [`regra.yml`](regra.yml). No painel do Wazuh 5.0 foi criada pelo Visual Editor (Draft), promovida ao Custom e **ligada no detector** `lab-windows-proprias`.
+Um Sigma que casa com `process.name: wevtutil.exe` **e** `process.command_line` contendo `cl` (o subcomando de limpar), em nível **high**, mapeado em T1685.005. Arquivo: [`regra.yml`](regra.yml). No painel do Wazuh 5.0 foi criada pelo Visual Editor (Draft), promovida ao Custom e **ligada no detector** `lab-windows-proprias`.
 
 **O que acrescenta:** um alerta próprio, com nome e nível claros, que distingue a **limpeza** (`cl`) de usos legítimos do mesmo binário, como **exportar** um log (`epl`) — este último não dispara. Como a de fábrica já cobre a técnica, o valor aqui é ter um sinal dedicado e validar que a regra sabe separar `cl` de `epl`.
 
@@ -54,6 +54,8 @@ Execuções em 24/12/2026, com todas as proteções ligadas:
 | 3 | 17:51:37 | detectado | Lab 07 - Limpeza de logs | `wevtutil cl System` |
 
 **3 de 3 execuções** geraram o finding da regra própria. A ação legítima (`wevtutil epl Application ...`, exportar um log) **não** disparou.
+
+As três foram feitas na mesma sessão do Windows, com cerca de 15 segundos entre elas e sem restaurar o snapshot. Tempo de detecção: `não medido`.
 
 ## 7. Falsos positivos
 

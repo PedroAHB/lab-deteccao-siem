@@ -1,26 +1,20 @@
-# Regra portavel (Sigma) - representa a logica criada no painel do Wazuh 5.0.
-# No painel a regra usa o formato proprio do Wazuh (Visual Editor); esta e a versao Sigma equivalente.
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela fica no espaco Custom e
+# esta ligada no detector lab-windows-proprias; o painel usa um formato proprio
+# (metadata.title, logsource.product). Este arquivo documenta a regra de forma portavel.
 title: Lab 01 - Falha de logon pela rede
-id: lab01-falha-logon-rede
 status: experimental
-description: >
-  Falha de autenticacao pela rede (evento 4625 com IP de origem preenchido),
-  ou seja, tentativa de logon remoto - ao contrario de falhas digitadas na
-  propria maquina (logon local), que nao trazem IP de origem.
-author: Pedro Augusto Hackner Bittencourt
+description: Falha de autenticacao pela rede (evento 4625) vinda da rede do laboratorio. Falhas digitadas na propria maquina chegam com 127.0.0.1 e ficam de fora.
 logsource:
-  product: windows
-  service: security
+  product: lab-windows
 detection:
   selection:
     event.code: 4625
-    source.ip|cidr: 10.10.10.0/24   # IP de origem na rede do laboratorio (logon pela rede, nao local)
+    source.ip|cidr: 10.10.10.0/24
   condition: selection
+falsepositives:
+  - Usuario errando a senha a partir de outra maquina
+  - Ferramentas de inventario ou varredura que autenticam por SMB
 level: low
 tags:
   - attack.credential_access
-  - attack.t1110            # Brute Force
-  - attack.t1110.001        # Password Guessing
-falsepositives:
-  - Scanners de vulnerabilidade ou ferramentas de inventario que autenticam por SMB
-  - Usuario legitimo errando a senha algumas vezes a partir de outra maquina
+  - attack.t1110.001

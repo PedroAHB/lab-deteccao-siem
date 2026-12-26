@@ -2,7 +2,7 @@
 
 ## 1. Resumo
 
-Detecta a execução de PowerShell com **`-EncodedCommand`** — um comando passado em Base64 para esconder o que está sendo executado. Técnica MITRE ATT&CK **T1059.001** (Command and Scripting Interpreter: PowerShell), tática **Execution (TA0002)**, com forte caráter de ofuscação (T1027). Termina em **finding** (detector `lab-windows-proprias`, a cada 1 minuto).
+Detecta a execução de PowerShell com **comando codificado** (`-EncodedCommand` e as formas curtas `-e`, `-ec` e `-enc`) — um comando passado em Base64 para esconder o que está sendo executado. Técnica MITRE ATT&CK **T1059.001** (Command and Scripting Interpreter: PowerShell), tática **Execution (TA0002)**. Termina em **finding** (detector `lab-windows-proprias`, a cada 1 minuto).
 
 **É a detecção de maior valor deste conjunto:** pela linha de base, as regras de fábrica **não** disparam para esta técnica. Aqui a regra própria cobre uma lacuna real.
 
@@ -33,9 +33,11 @@ Na linha de base, **as regras de fábrica não detectaram** a execução de Powe
 
 ## 5. Regra própria
 
-Um Sigma que casa com `event.code: 1` **e** `process.name: powershell.exe` **e** `process.command_line` contendo `-EncodedCommand`, em nível **high**, mapeado em Execution → T1059 → T1059.001. Arquivo: [`regra.yml`](regra.yml). No painel do Wazuh 5.0 foi criada pelo Visual Editor (Draft), promovida ao Custom e **ligada no detector** `lab-windows-proprias`.
+Um Sigma que casa com `event.code: 1` **e** `process.name: powershell.exe` **e** `process.command_line` contendo `-EncodedCommand` ou uma das formas curtas (`-e`, `-ec`, `-en...`), em nível **high**, mapeado em Execution → T1059 → T1059.001. Arquivo: [`regra.yml`](regra.yml). No painel do Wazuh 5.0 foi criada pelo Visual Editor (Draft), promovida ao Custom e **ligada no detector** `lab-windows-proprias`.
 
-**O que acrescenta:** cobertura de uma técnica que a fábrica deixa passar. Validei que o PowerShell **normal** (sem `-EncodedCommand`) não dispara — a regra mira a ofuscação, não o uso comum do PowerShell.
+**O que acrescenta:** cobertura de uma técnica que a fábrica deixa passar. O espaço depois de `-e` é o que evita casar com `-ExecutionPolicy`, que também começa com `-e`.
+
+**Correção de 26/12/2026:** a primeira versão procurava só `-EncodedCommand` e perdia o `-e`, que é a forma usada pelo próprio teste do Atomic Red Team na linha de base. As formas curtas foram acrescentadas depois.
 
 ## 6. Resultados
 
@@ -47,7 +49,22 @@ Execuções em 25/12/2026, com todas as proteções ligadas:
 | 2 | 15:33:37 | detectado | Lab 02 - PowerShell codificado | `-EncodedCommand` (Write-Host LabEnc2) |
 | 3 | 15:33:53 | detectado | Lab 02 - PowerShell codificado | `-EncodedCommand` (Write-Host LabEnc3) |
 
-**3 de 3 execuções** geraram o finding da regra própria. A ação legítima (`powershell -Command Write-Host LabNormal`, PowerShell **sem** codificação) **não** disparou.
+**3 de 3 execuções** geraram o finding da regra própria, **na primeira versão da regra**. A ação legítima (`powershell -Command Write-Host LabNormal`, PowerShell **sem** codificação) **não** disparou.
+
+As três foram feitas na mesma sessão do Windows, com cerca de 15 segundos entre elas. Tempo de detecção: `não medido`.
+
+**Versão atual, conferida no Log test** do Wazuh em 26/12/2026, com eventos montados no formato dos reais:
+
+| Linha de comando | Resultado |
+|---|---|
+| `powershell.exe  -e ...` | dispara |
+| `powershell.exe -EnC ...` | dispara |
+| `powershell.exe -ec ...` | dispara |
+| `powershell.exe -EncodedCommand ...` | dispara |
+| `powershell.exe -ExecutionPolicy Bypass -Command Get-Date` | não dispara |
+| `powershell.exe -NoProfile -File C:\lab\x.ps1` | não dispara |
+
+**Ainda não feito:** repetir as três execuções ao vivo com a versão atual.
 
 ## 7. Falsos positivos
 
@@ -63,7 +80,8 @@ Falsos positivos reais são **raros** aqui: comando codificado quase sempre indi
 
 ## 9. Limitações
 
-- A regra casa com a flag `-EncodedCommand` literal. O PowerShell aceita **abreviações** (`-enc`, `-ec`, `-e`) e é **indiferente a maiúsculas/minúsculas** — um atacante pode usar `-enc` ou `-EncodedCOMMAND` para escapar de um casamento exato. Uma versão de produção incluiria essas variações (lista de valores) ou casamento case-insensitive. (Aqui ficou simples de propósito, para o laboratório.)
+- A lista cobre as formas com hífen. O PowerShell também aceita `/e` no lugar de `-e`, e essa forma não casa.
+- O campo `process.command_line` diferencia maiúsculas, por isso cada combinação está na lista. É uma solução que funciona, mas verbosa.
 - A regra sinaliza o **uso** de codificação, não o conteúdo: decodificar o Base64 é passo da triagem.
 - Pega o PowerShell clássico (`powershell.exe`); o PowerShell Core (`pwsh.exe`) usa o mesmo parâmetro e exigiria incluir esse processo.
 - Técnicas de ofuscação mais avançadas (concatenação, `IEX`, caracteres de escape) não usam `-EncodedCommand` e não casam — são outros padrões.

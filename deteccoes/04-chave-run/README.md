@@ -30,13 +30,15 @@ O evento usado é o **Sysmon 13 (RegistryValueSet)** — a gravação do valor e
 
 ## 4. Linha de base
 
-Só com as regras de fábrica, escrever na chave Run já é detectado (o Wazuh traz regras de persistência por autostart). A detecção aqui confirma essa cobertura e acrescenta um sinal próprio, específico da chave Run.
+Só com as regras de fábrica, o ataque já gera dois findings de nível médio: `Registry Run key persistence set` e `Run key or Winlogon autostart value set (Sysmon)`. O primeiro também dispara com o **Edge**, que grava sozinho na chave Run no uso normal.
 
 ## 5. Regra própria
 
-Um Sigma que casa com `event.code: 13` **e** `registry.path` contendo `CurrentVersion\Run\`, em nível **médio**, mapeado em Persistence → T1547 → T1547.001. Arquivo: [`regra.yml`](regra.yml). No painel do Wazuh 5.0 foi criada pelo Visual Editor (Draft), promovida ao Custom e **ligada no detector** `lab-windows-proprias`.
+Um Sigma que casa com `event.code: 13` **e** `registry.path` contendo `CurrentVersion\Run\`, **menos** a gravação do próprio Edge, em nível **médio**, mapeado em Persistence → T1547 → T1547.001. Arquivo: [`regra.yml`](regra.yml). No painel do Wazuh 5.0 foi criada pelo Visual Editor (Draft), promovida ao Custom e **ligada no detector** `lab-windows-proprias`.
 
-**O que acrescenta:** um alerta próprio sobre persistência por Run, que pega **qualquer** ferramenta (não só `reg.exe`) e é **específico** da chave Run — o `\` no fim de `Run\` evita casar com vizinhas como `RunOnce` ou `RunNotification`. Validei também que uma escrita numa chave **fora** da Run não dispara.
+**O que acrescenta:** um alerta próprio sobre persistência por Run, que pega **qualquer** ferramenta (não só `reg.exe`) e é **específico** da chave Run — o `\` no fim de `Run\` evita casar com vizinhas como `RunOnce` ou `RunNotification`. A exceção do Edge exige duas coisas juntas: o nome `MicrosoftEdgeAutoLaunch_` **e** o caminho completo do `msedge.exe`. Só o nome seria fraco, porque um atacante pode copiá-lo.
+
+**Correção de 26/12/2026:** a primeira versão não tinha a exceção e disparou com o Edge durante o [incidente simulado](../../incidente/).
 
 ## 6. Resultados
 
@@ -48,7 +50,20 @@ Execuções em 24/12/2026, com todas as proteções ligadas:
 | 2 | 22:40:01 | detectado | Lab 04 - Persistencia chave Run | `LabPersist2` |
 | 3 | 22:40:16 | detectado | Lab 04 - Persistencia chave Run | `LabPersist3` |
 
-**3 de 3 execuções** geraram o finding da regra própria. A ação legítima (escrita em `HKCU\Software\LabBenign`, uma chave **fora** da Run) **não** disparou.
+**3 de 3 execuções** geraram o finding da regra própria, **na primeira versão da regra**. A ação legítima (escrita em `HKCU\Software\LabBenign`, uma chave **fora** da Run) **não** disparou.
+
+As três foram feitas na mesma sessão do Windows, com cerca de 15 segundos entre elas. Tempo de detecção: `não medido`.
+
+**Versão atual, conferida no Log test** do Wazuh em 26/12/2026, com eventos montados no formato dos reais:
+
+| Quem grava | Valor na chave Run | Resultado |
+|---|---|---|
+| `msedge.exe` | `MicrosoftEdgeAutoLaunch_...` | não dispara |
+| `msedge.exe` | outro nome | dispara |
+| `powershell.exe` | `IncidenteRun` | dispara |
+| `powershell.exe` | `MicrosoftEdgeAutoLaunch_...` (imitando o Edge) | dispara |
+
+**Ainda não feito:** repetir as três execuções ao vivo com a versão atual.
 
 ## 7. Falsos positivos
 
@@ -64,6 +79,7 @@ O falso positivo real é **software legítimo que usa a chave Run** — muitos i
 
 ## 9. Limitações
 
+- Um atacante que consiga gravar pelo próprio `msedge.exe`, com o nome usado pelo Edge, passa pela exceção.
 - A regra cobre a chave **Run**; outras localizações de autostart (`RunOnce`, pasta Startup, serviços, tarefas agendadas, chaves de logon) **não** casam — são outras detecções.
 - Cobre tanto `HKCU` quanto `HKLM`, pois ambas contêm `\CurrentVersion\Run\`.
 - Apenas **gravar** dispara; **ler** a chave (`reg query`) não gera Sysmon 13 e não casa — comportamento correto.

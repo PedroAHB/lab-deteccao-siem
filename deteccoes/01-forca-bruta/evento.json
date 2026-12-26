@@ -1,23 +1,16 @@
 {
-  "_comentario": "Amostra sanitizada de um evento 4625 (falha de logon pela rede) gerado no laboratorio pelo NetExec. Somente dados do lab (10.10.10.30 = lab-kali; lab-alvo; lab-windows).",
   "event": {
     "code": "4625",
+    "outcome": "failure",
+    "action": "authentication-failure",
     "start": "2026-12-25T23:04:19.385Z",
     "reason": "User logon with misspelled or bad password Status=0xc000006d SubjectLogonId=0x0"
   },
-  "source": {
-    "ip": "10.10.10.30"
-  },
+  "source": { "ip": "10.10.10.30" },
   "user": {
     "domain": "LAB-WINDOWS",
     "name": "lab-alvo",
     "target": { "name": "lab-alvo" }
   },
-  "wazuh": {
-    "agent": { "name": "lab-windows" },
-    "rule": {
-      "title": "Lab 01 - Falha de logon pela rede",
-      "level": "low"
-    }
-  }
+  "wazuh": { "agent": { "name": "lab-windows" } }
 }

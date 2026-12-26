@@ -4,7 +4,7 @@
 
 Tentativa de **ler a memória do processo `lsass.exe`** para roubar credenciais. Técnica MITRE ATT&CK **T1003.001** (OS Credential Dumping: LSASS Memory), tática **Credential Access (TA0006)**.
 
-**Resultado desta detecção é diferente das outras:** nesta `lab-windows` o ataque é **totalmente prevenido** por duas camadas do próprio Windows, então ele **não chega a acessar o LSASS** e não gera o evento que a regra detectaria. A página documenta a prevenção e deixa a regra como **camada de reserva** para hosts sem essa proteção.
+**Resultado desta detecção é diferente das outras:** nesta `lab-windows` o ataque é **totalmente prevenido** por duas camadas do próprio Windows, então ele **não chega a acessar o LSASS** e não gera o Sysmon 10 que a regra própria usaria. Com o Defender ligado, porém, a tentativa **é detectada pelas regras de fábrica**: o finding `Malware file detected`, de nível **alto**, traz o comando completo. A regra própria fica como **camada de reserva**.
 
 ## 2. O ataque
 
@@ -18,29 +18,29 @@ O atacante lê a memória do `lsass`, onde ficam segredos de autenticação, e s
 
 | Cenário | Resultado |
 |---|---|
-| **Proteções ligadas** | O Defender (regra **ASR** de roubo de credenciais do LSASS) bloqueia o `rundll32`: **"Access is denied"**. Nenhum dump. |
-| **Proteção em tempo real desligada** | O dump **ainda falha** — nenhum arquivo é criado. Causa: **LSA Protection** (`RunAsPPL = 2`, com trava UEFI). O `lsass` roda como **processo protegido (PPL)** e nem o administrador consegue abrir a memória dele. |
+| **Proteções ligadas** | O Defender reconhece o comando como ameaça e bloqueia o processo: **"Access is denied"**. Nenhum dump. Eventos **1116** (detectada) e **1117** (ação tomada). |
+| **Proteção em tempo real desligada** | O dump **ainda falha** — nenhum arquivo é criado. Causa provável: **LSA Protection** (`RunAsPPL = 2`, com trava UEFI). O `lsass` roda como **processo protegido (PPL)** e nem o administrador consegue abrir a memória dele. |
 
 Confirmado por consulta ao Wazuh: **nenhum evento Sysmon 10** de acesso ao `lsass` com `GrantedAccess` anormal foi gerado em nenhum dos cenários, e o arquivo de dump nunca foi criado. O ataque é barrado **antes** de tocar a memória do LSASS.
 
 ## 4. Linha de base
 
-Com as proteções ligadas, o Defender acusa o bloqueio (evento de malware/ASR). No uso normal, o `lsass` é aberto o tempo todo por processos legítimos (`svchost.exe`, `MsMpEng.exe`, `MicrosoftEdgeUpdate.exe`, `wazuh-agent.exe`, `taskmgr.exe`), sempre com um conjunto conhecido de acessos — `0x1000`, `0x2000`, `0x3000`, `0x100000`, `0x101000` — **nenhum deles com leitura de memória**.
+Com as proteções ligadas, os eventos 1116 e 1117 do Defender geram o finding de fábrica `Malware file detected`, de nível **alto**. O mesmo aconteceu no [incidente simulado](../../incidente/). No uso normal, o `lsass` é aberto o tempo todo por processos legítimos (`svchost.exe`, `MsMpEng.exe`, `MicrosoftEdgeUpdate.exe`, `wazuh-agent.exe`, `taskmgr.exe`), sempre com um conjunto conhecido de acessos — `0x1000`, `0x2000`, `0x3000`, `0x100000`, `0x101000` — **nenhum deles com leitura de memória**.
 
 ## 5. Regra própria (reserva)
 
 Um Sigma que casa com **Sysmon 10** (`event.code: 10`) sobre o `lsass.exe`, quando o `GrantedAccess` (`event.reason`) **não** é um dos valores normais — ou seja, um acesso incomum, como o `PROCESS_VM_READ (0x0010)` que o dump pede. Arquivo: [`regra.yml`](regra.yml).
 
-**Nesta máquina a regra não foi implantada no detector**, porque o ataque é prevenido e nunca gera o evento. Ela fica documentada como **camada de detecção para hosts sem LSA Protection**, onde o dump conseguiria acessar o LSASS e o Sysmon 10 apareceria. O [`evento.json`](evento.json) mostra um acesso **normal** (0x1000), que a regra ignora.
+**Nesta máquina a regra não foi implantada no detector nem testada com um acesso real**, porque o ataque é prevenido e nunca gera o evento. Ela fica documentada como **camada de detecção para hosts sem LSA Protection**, onde o dump conseguiria acessar o LSASS e o Sysmon 10 apareceria. O [`evento.json`](evento.json) mostra um acesso **normal** (0x1000), que a regra ignora.
 
 ## 6. Resultados
 
 | Execução | Estado das proteções | Resultado |
 |---|---|---|
-| 1 | tudo ligado | **prevenido** pelo Defender (ASR, "Access is denied") |
-| 2 | proteção em tempo real desligada | **prevenido** pela LSA Protection (PPL); dump falha, sem arquivo |
+| 1 | tudo ligado | **bloqueado** pelo Defender ("Access is denied") e visto pela regra de fábrica |
+| 2 | proteção em tempo real desligada | dump falha, sem arquivo e sem Sysmon 10; causa provável: LSA Protection (PPL) |
 
-**0 de 2 execuções** acessaram o LSASS — o ataque não foi detectado porque foi **prevenido** (não há o que detectar). A validação possível aqui foi negativa: nenhum Sysmon 10 anormal, confirmando que a prevenção funciona.
+**Nenhuma das 2 execuções** acessou o LSASS. Ataque bloqueado não entra na taxa de detecção da regra própria, que continua **sem validação**. Quem detecta a tentativa neste laboratório é a regra de fábrica, com o Defender ligado.
 
 ## 7. Falsos positivos
 
@@ -48,7 +48,7 @@ Como a regra não roda neste host, não há falsos positivos observados. Se foss
 
 ## 8. Resposta
 
-1. **Valorizar a prevenção:** aqui o ataque é barrado pelo Defender e pela LSA Protection — defesa em profundidade funcionando.
+1. **Não tratar o bloqueio como caso encerrado:** ver no finding `Malware file detected` qual comando rodou e com qual conta. Quem tentou já tinha privilégio de administrador.
 2. **Se a prevenção cair:** este ataque costuma vir **depois** de desligar o Defender (ver [detecção 08](../08-defender-desativado/)); por isso a regra Sysmon 10 é a rede de segurança para quando a primeira camada falha.
 3. **Investigar o acesso:** num host sem LSA Protection, cruzar o Sysmon 10 (quem abriu o `lsass` e com qual acesso) com o processo de origem.
 

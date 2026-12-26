@@ -121,4 +121,4 @@ No primeiro ataque apareceu também `PowerShell remoting command run against a c
 
 ## Força bruta (detecção 1), executada
 
-Em 23/12/2026, da `lab-kali` contra `lab-alvo`: `nxc smb 10.10.10.20 -u lab-alvo -p senhas.txt --local-auth`. Resultado do atacante: 8 `STATUS_LOGON_FAILURE` e 1 `[+]` de sucesso; a conta não bloqueou (limite de 10). A contagem no Wazuh (eventos 4625/4624 e regra de fábrica) ainda não foi lida.
+Em 23/12/2026, da `lab-kali` contra `lab-alvo`: `nxc smb 10.10.10.20 -u lab-alvo -p senhas.txt --local-auth`. Resultado do atacante: 8 `STATUS_LOGON_FAILURE` e 1 `[+]` de sucesso; a conta não bloqueou (limite de 10). A contagem no Wazuh está na seção acima, "Força bruta (detecção 1), medida à parte".

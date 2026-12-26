@@ -1,17 +1,22 @@
-# Regra em formato Sigma. No painel do Wazuh 5.0 ela foi montada pelo Visual
-# Editor (espaco Draft), promovida ate o espaco Custom e ligada no detector
-# lab-windows-proprias; o painel usa um formato proprio (metadata.title,
-# logsource.product). Este arquivo documenta a regra de forma portavel.
+# Regra em formato Sigma. No painel do Wazuh 5.0 ela fica no espaco Custom e
+# esta ligada no detector lab-windows-proprias; o painel usa um formato proprio
+# (metadata.title, logsource.product). Este arquivo documenta a regra de forma portavel.
+#
+# O Edge grava sozinho na chave Run. A excecao exige o nome do valor E o caminho
+# completo do msedge.exe: so o nome seria facil de copiar.
 title: Lab 04 - Persistencia chave Run
 status: experimental
-description: Persistencia por chave Run (Sysmon evento 13); valor novo em CurrentVersion\Run, com o processo e o usuario.
+description: Persistencia por chave Run (Sysmon evento 13); valor gravado em CurrentVersion\Run, com o processo e o usuario. Ignora a gravacao do proprio Edge.
 logsource:
   product: lab-windows
 detection:
   selection:
     event.code: 13
     registry.path|contains: 'CurrentVersion\Run\'
-  condition: selection
+  edge:
+    registry.path|contains: 'CurrentVersion\Run\MicrosoftEdgeAutoLaunch_'
+    process.executable: 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+  condition: selection and not edge
 falsepositives:
   - Instalador ou software legitimo que registra um valor em Run
 level: medium

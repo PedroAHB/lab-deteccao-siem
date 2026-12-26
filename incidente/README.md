@@ -1,80 +1,100 @@
-# Incidente simulado — investigação
+# Incidente simulado
 
-Relatório da investigação de um incidente encenado no laboratório, feito **só pela visão do Wazuh** (eventos e findings), sem olhar a lista de comandos usada para montá-lo. O texto separa **fato** (o que os logs mostram), **hipótese** (interpretação) e **premissa** (suposição do laboratório).
+Relatório de um ataque encenado no laboratório e reconstruído com os dados do Wazuh. O texto separa **fato** (está nos eventos ou findings), **hipótese** (interpretação) e **premissa** (o que o laboratório assume).
+
+**Não foi uma investigação às cegas:** quem investigou já conhecia a sequência de ataques. Os horários, contas e comandos abaixo foram conferidos no Wazuh, mas a ordem de descoberta não mede o que um analista acharia sem essa informação.
 
 ## 1. Resumo
 
-Em 26/12/2026, entre **01:29 e 01:46 UTC**, a `lab-windows` (10.10.10.20) registrou uma cadeia de ações típicas de comprometimento: uma **força bruta por rede** contra a conta `lab-alvo`, seguida de **execução ofuscada**, **duas formas de persistência**, a **criação de uma conta local** e, no fim, a **limpeza do log de segurança**. As detecções próprias reconstruíram 6 dos 7 passos; um passo (acesso ao LSASS) não deixou evidência nas regras próprias.
+Em 26/12/2026, entre **01:30 e 01:46 UTC** (noite de 25/12 no Brasil), a `lab-windows` sofreu uma força bruta por SMB que terminou com a senha da conta `lab-alvo` descoberta. Depois, com a conta `lab-operador`, vieram PowerShell codificado, duas formas de persistência, uma tentativa de despejo do LSASS, uma conta local nova e a limpeza do log Security.
 
-## 2. Linha do tempo (por `event.start`, UTC)
+**Os sete passos deixaram findings no Wazuh.** Seis foram vistos pelas regras próprias. A tentativa contra o LSASS foi **bloqueada pelo Defender** e vista pelas regras de fábrica.
 
-| Hora | Finding (regra) | Tipo | Interpretação |
-|---|---|---|---|
-| 01:29:38 | Lab 04 - Persistencia chave Run | própria | Escrita na chave Run **durante o boot** — provável falso positivo (programa de inicialização) |
-| 01:30:53 | Lab 01 - Sucesso de logon pela rede | própria | Logon de rede bem-sucedido do `lab-alvo` |
-| 01:30:58 | Lab 01 - Falha de logon pela rede (×8) | própria | 8 falhas de logon de rede do `lab-alvo`, mesma origem → força bruta |
-| 01:33:56 | Lab 02 - PowerShell codificado | própria | PowerShell com `-EncodedCommand` |
-| 01:36:21 | Lab 03 - Tarefa agendada | própria | Tarefa agendada criada (4698) |
-| 01:38:42 | Lab 04 - Persistencia chave Run | própria | Valor novo em `CurrentVersion\Run` (persistência) |
-| 01:41:13 | PowerShell profile written by a script | **fábrica** | Efeito colateral de ferramenta no horário do acesso ao LSASS; **nenhuma regra própria disparou** |
-| 01:43:51 | Lab 06 - Conta local criada | própria | Conta local nova (4720) |
-| 01:46:00 | Lab 07 - Limpeza de logs (+ fábrica: Security/Windows event log cleared) | própria + fábrica | Log de segurança apagado (Sysmon 1 do `wevtutil` + 1102/104) |
+## 2. Linha do tempo
+
+Horários de `event.start`, em UTC.
+
+| Hora | O que o Wazuh registrou | Regra |
+|---|---|---|
+| 01:29:38 | `msedge.exe` grava `MicrosoftEdgeAutoLaunch_...` na chave Run | Lab 04, **falso positivo** |
+| 01:30:53 | Logon de rede `ANONYMOUS LOGON`, vindo de `10.10.10.30` | Lab 01 - Sucesso, **falso positivo** |
+| 01:30:58 a 01:31:13 | 8 falhas de logon da `lab-alvo`, vindas de `10.10.10.30` | Lab 01 - Falha; `Logon failed` (fábrica) |
+| 01:31:15 | Logon de rede da `lab-alvo` com **sucesso**, da mesma origem | Lab 01 - Sucesso |
+| 01:33:56 | `powershell.exe -EncodedCommand RwBlAHQALQBEAGEAdABlAA==` (decodificado: `Get-Date`) | Lab 02 |
+| 01:36:21 | Tarefa agendada `PersistIncidente`, que executa `calc.exe` | Lab 03; duas de fábrica |
+| 01:38:42 | `powershell.exe` grava `IncidenteRun` na chave Run | Lab 04; duas de fábrica |
+| 01:41:15 | Defender detecta e bloqueia `rundll32.exe comsvcs.dll, MiniDump (Get-Process lsass).id` (eventos 1116 e 1117) | `Malware file detected`, **alto** (fábrica) |
+| 01:43:51 | `lab-operador` cria a conta local `IncidenteT6` | Lab 06 |
+| 01:46:00 | `wevtutil.exe cl Security`, por `lab-operador` | Lab 07; duas de fábrica |
 
 ## 3. Fatos observados
 
-- Houve **8 falhas + 1 sucesso** de logon pela rede contra `lab-alvo`, em ~5 segundos, da mesma origem (01:30).
-- A partir de 01:33, a mesma máquina registrou, em sequência e a cada ~2–3 min: PowerShell codificado, criação de tarefa agendada, escrita na chave Run, criação da conta local `IncidenteT6` e limpeza do log Security.
-- As ações de 01:33 em diante foram feitas pela conta **`lab-operador`** (contexto dos eventos 4698/4720 e da sessão elevada).
-- O log de segurança local foi apagado às 01:46, mas as cópias já enviadas **permaneceram no Wazuh** — a limpeza não apagou a investigação.
+- As 8 falhas ocorreram em 14,7 segundos. O sucesso veio 2,1 segundos depois da última.
+- As falhas e o sucesso têm a mesma origem (`10.10.10.30`) e a mesma conta (`lab-alvo`).
+- O PowerShell codificado, a tarefa, a gravação na chave Run, a conta nova e a limpeza do log foram feitos por `lab-operador`. Os dois primeiros têm o mesmo identificador de sessão (`0x1f9a29`).
+- O despejo do LSASS **não aconteceu**: o Defender barrou o processo.
+- O log Security foi apagado na máquina, mas os eventos já enviados continuaram no Wazuh.
 
-## 4. Hipóteses (interpretação, não comprovada pelos logs)
+## 4. Hipóteses
 
-- Um atacante **descobriu a senha** de `lab-alvo` por força bruta e, já com uma sessão de administrador, montou **persistência** (tarefa agendada + chave Run), criou uma **conta de backdoor** (`IncidenteT6`), **tentou roubar credenciais** (LSASS) e **apagou os logs** para esconder o rastro.
-- A tentativa de LSASS às 01:41 é inferida pelo horário e pela ausência de evento próprio (ver lacunas); os logs das regras próprias **não a confirmam**.
+- A senha da `lab-alvo` foi adivinhada por força bruta. Os logs mostram a sequência, mas não quem estava digitando.
+- A tarefa agendada, o valor na chave Run e a conta `IncidenteT6` serviriam para voltar à máquina.
+- A limpeza do log, logo no fim, seria para esconder os passos anteriores.
 
 ## 5. Premissas do laboratório
 
-A cadeia tem um **salto assumido**: a força bruta descobre a senha de um **usuário comum** (`lab-alvo`), o que **não** dá controle da máquina. Do passo 2 em diante os comandos rodam como `lab-operador` (administrador). **O laboratório assume que o atacante já obteve sessão e privilégio de administrador; não demonstra como.**
+A força bruta descobre a senha de um **usuário comum**, e isso não dá controle da máquina. Os passos seguintes rodam com `lab-operador`, na própria máquina. **O laboratório assume que o atacante já tinha sessão e privilégio de administrador; não demonstra como.**
 
 | Passo | Conta | Privilégio | Situação |
 |---|---|---|---|
-| Força bruta por SMB | `lab-alvo` | Nenhum no início, usuário comum no fim | Simulado |
+| Força bruta por SMB | `lab-alvo` | Nenhum no início, usuário comum no fim | Simulado. O atacante já conhece o nome da conta |
 | Passagem para sessão de administrador | `lab-operador` | Administrador local | **Assumido** |
-| PowerShell ofuscado | `lab-operador` | Usuário comum bastaria | Simulado |
+| PowerShell codificado | `lab-operador` | Usuário comum bastaria | Simulado |
 | Tarefa agendada e chave Run | `lab-operador` | Usuário comum bastaria | Simulado |
-| Tentativa de acesso ao LSASS | `lab-operador` | Administrador, sessão elevada | Simulado |
+| Tentativa de acesso ao LSASS | `lab-operador` | Administrador, sessão elevada | Simulado e **bloqueado** |
 | Criação de conta local | `lab-operador` | Administrador, sessão elevada | Simulado |
 | Limpeza de logs | `lab-operador` | Administrador, sessão elevada | Simulado |
 
 ## 6. Impacto
 
-Se real: host comprometido com **persistência em dois mecanismos**, uma **conta de backdoor** fora do processo de provisionamento, uma **tentativa de roubo de credenciais** e **apagamento de trilha** local. O atacante poderia voltar mesmo após troca de senha de `lab-alvo`.
+- Senha da `lab-alvo` comprometida.
+- Duas persistências e uma conta local nova na máquina.
+- O despejo do LSASS foi bloqueado, então nenhuma credencial saiu por essa tentativa.
+- Log Security local perdido; os eventos já enviados foram preservados no Wazuh.
 
 ## 7. Contenção
 
-1. **Isolar** a `lab-windows` da rede.
-2. **Remover a persistência:** apagar a tarefa `PersistIncidente` e o valor `IncidenteRun` em `HKCU\...\CurrentVersion\Run`.
-3. **Remover o backdoor:** desabilitar e depois excluir a conta `IncidenteT6`.
-4. **Trocar credenciais** de `lab-alvo` e revisar `lab-operador`; encerrar as sessões ativas.
-5. **Preservar** os logs no Wazuh (a cópia local foi apagada).
+1. Isolar a `lab-windows` e bloquear a origem `10.10.10.30`.
+2. Preservar os eventos no Wazuh antes de limpar a máquina.
+3. Remover a tarefa `PersistIncidente`, o valor `IncidenteRun` e a conta `IncidenteT6`.
+4. Trocar a senha da `lab-alvo` e a da `lab-operador`, que foi usada nas ações administrativas.
+5. Descobrir como a sessão de administrador foi obtida. Sem isso, a contenção está incompleta.
 
 ## 8. Recomendações
 
-- **Fechar a lacuna do LSASS:** implantar a regra de acesso ao LSASS (detecção 05) em hosts **sem** LSA Protection; onde há proteção, garantir que o bloqueio do Defender gere um evento rastreável.
-- **Reforçar a correlação de força bruta:** o monitor não disparou nesta execução (ver lacunas); revisar sua resiliência a reinícios do SIEM e considerar alerta também sobre o log limpo (1102).
-- **Reduzir ruído da chave Run:** excluir da regra 04 os gravadores conhecidos de inicialização (ex.: o próprio Edge), que geraram o falso positivo das 01:29.
+- **Priorizar o finding do LSASS.** Bloqueado não quer dizer resolvido: alguém com privilégio de administrador tentou roubar credenciais.
+- **Corrigir dois falsos positivos próprios:** ignorar o `ANONYMOUS LOGON` na regra de sucesso e o Edge na regra da chave Run.
+- **Alertar quando a força bruta dá certo:** 5 ou mais falhas seguidas de sucesso, da mesma origem e na mesma conta.
+
+As duas últimas geraram mudanças nas detecções [01](../deteccoes/01-forca-bruta/) e [04](../deteccoes/04-chave-run/) depois do incidente.
 
 ## 9. O que os logs não permitem afirmar
 
-- **Força bruta:** se o sucesso (01:30:53) foi do atacante ou de um acesso legítimo na mesma janela.
-- **LSASS:** nada — não há evento próprio; não dá para confirmar nem a tentativa pelas regras próprias.
-- **Conta criada:** quem estava por trás do usuário que a criou.
-- **Limpeza de log:** o que havia no log apagado (as cópias já enviadas seguem no Wazuh).
+- **Se o alerta de força bruta disparou na hora.** O painel foi consultado cerca de 20 minutos depois e não mostrava alertas. Este Wazuh não guarda o histórico de alertas encerrados, então não há como saber. Na época, o monitor ainda contava só falhas. O monitor corrigido, simulado sobre os mesmos dados às 01:32 UTC, dispara.
+- Quem estava por trás das contas usadas.
+- Como a sessão de administrador foi obtida.
+- O que havia no log apagado e ainda não tinha sido enviado.
 
-## 10. Lacunas de detecção (comparação com a realidade)
+## 10. Comparação com o que foi executado
 
-Confrontando a investigação com o que de fato ocorreu:
+| Passo executado | Visto no Wazuh? |
+|---|---|
+| Força bruta | Sim |
+| PowerShell codificado | Sim |
+| Tarefa agendada | Sim |
+| Chave Run | Sim |
+| Despejo do LSASS | Sim, só pelas regras de fábrica, e bloqueado |
+| Conta local | Sim |
+| Limpeza do log Security | Sim |
 
-- **Acesso ao LSASS (passo real 5) não foi detectado.** O Defender (ASR) bloqueou o `rundll32`/comsvcs antes de abrir o LSASS ("Access is denied"), então não houve Sysmon 10 nem finding próprio. Um investigador cego **perderia** a tentativa de roubo de credenciais — só aparece um efeito colateral de fábrica ("PowerShell profile written") no horário. Essa é a principal lacuna.
-- **O alerta de força bruta não disparou.** Os 8 findings de falha foram registrados, mas o monitor do Alerting não gerou alerta nesta execução — causa provável: o reinício da `lab-wazuh` (feito para o snapshot pré-incidente) perturbou o agendador do Alerting na janela do ataque. Na validação limpa da detecção 1, o monitor disparou corretamente. Um fluxo que dependesse **só** do alerta teria perdido a força bruta aqui; os findings por evento, não.
-- **Falso positivo:** a regra 04 disparou às 01:29:38 por uma escrita de inicialização na chave Run, antes do ataque — ruído a filtrar.
+Nenhum passo ficou invisível. As falhas encontradas foram de **qualidade**: dois falsos positivos e um monitor que não exigia o sucesso.
