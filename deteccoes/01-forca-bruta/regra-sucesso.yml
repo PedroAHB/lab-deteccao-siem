@@ -1,0 +1,26 @@
+# Regra portavel (Sigma) - representa a logica criada no painel do Wazuh 5.0.
+# No painel a regra usa o formato proprio do Wazuh (Visual Editor); esta e a versao Sigma equivalente.
+title: Lab 01 - Sucesso de logon pela rede
+id: lab01-sucesso-logon-rede
+status: experimental
+description: >
+  Logon pela rede bem-sucedido (evento 4624 do tipo Network): acesso remoto
+  autenticado. Sozinho e comum; combinado com uma rajada de falhas da mesma
+  origem, indica forca bruta com sucesso.
+author: Pedro Augusto Hackner Bittencourt
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    event.code: 4624
+    event.reason|startswith: 'Network'   # tipo de logon 3 (rede); ignora Interactive (local)
+  condition: selection
+level: low
+tags:
+  - attack.credential_access
+  - attack.t1110
+  - attack.t1110.001
+falsepositives:
+  - Acesso legitimo a compartilhamentos de rede e administracao remota
+  - Contas de servico que autenticam pela rede (refinar excluindo-as)

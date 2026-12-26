@@ -1,0 +1,49 @@
+{
+  "_comentario": "Representacao legivel do monitor de Alerting criado no painel (Per bucket monitor, Visual editor). O monitor conta as findings da regra de falha, agrupadas por usuario-alvo e host, numa janela de 10 min; dispara com 5 ou mais (força bruta).",
+  "name": "Lab 01 - Forca bruta com sucesso",
+  "monitor_type": "bucket_level_monitor",
+  "enabled": true,
+  "schedule": { "period": { "interval": 1, "unit": "MINUTES" } },
+  "inputs": [
+    {
+      "search": {
+        "indices": ["wazuh-findings-v5-*"],
+        "query": {
+          "size": 0,
+          "query": {
+            "bool": {
+              "filter": [
+                { "range": { "event.start": { "gte": "now-10m", "lte": "now" } } },
+                { "term": { "wazuh.rule.title": "Lab 01 - Falha de logon pela rede" } }
+              ]
+            }
+          },
+          "aggregations": {
+            "bucket": {
+              "composite": {
+                "sources": [
+                  { "user.target.name": { "terms": { "field": "user.target.name" } } },
+                  { "wazuh.agent.name": { "terms": { "field": "wazuh.agent.name" } } }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "bucket_level_trigger": {
+        "name": "Forca bruta: 5+ falhas de logon pela rede",
+        "severity": "2",
+        "condition": {
+          "parent_bucket_path": "bucket",
+          "buckets_path": { "_count": "_count" },
+          "script": { "lang": "painless", "source": "params._count > 4" }
+        },
+        "actions": []
+      }
+    }
+  ]
+}
