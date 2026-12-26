@@ -56,7 +56,7 @@ As três foram feitas na mesma sessão do Windows, com cerca de 15 segundos entr
 
 A ação legítima testada foi **consultar** tarefas (`schtasks /query`), que é read-only e, como esperado, não gerou finding.
 
-O falso positivo real é grande aqui: **o Windows, instaladores e administradores criam tarefas agendadas o tempo todo**, e todas geram o 4698. É a detecção mais ruidosa deste conjunto. A triagem depende de **quem** criou, **o que** a tarefa executa e **quando** — não da regra sozinha. Num ambiente real, valeria refinar (por exemplo, por processo criador ou por conteúdo da tarefa).
+O falso positivo real é grande aqui: **o Windows, instaladores e administradores criam tarefas agendadas o tempo todo**, e todas geram o 4698. Isso aconteceu neste laboratório: em 26/12/2026, às 02:59 UTC, a regra disparou com a tarefa `PlatformExperiencesHelper_OnUnlock`, criada pelo próprio Windows. É a detecção mais ruidosa deste conjunto. A triagem depende de **quem** criou, **o que** a tarefa executa e **quando** — não da regra sozinha. Num ambiente real, valeria refinar (por exemplo, por processo criador ou por conteúdo da tarefa).
 
 ## 8. Resposta
 

@@ -44,7 +44,20 @@ O monitor dispara quando o mesmo grupo tem **5 ou mais falhas e um sucesso depoi
 
 ## 6. Resultados
 
-**Versão atual, sobre eventos reais já gravados.** A condição do monitor foi aplicada a dois ataques de 26/12/2026 e a dois recortes deles:
+Execuções ao vivo em 26/12/2026, com todas as proteções ligadas:
+
+| Execução | Falhas | Logon com sucesso (UTC) | Alerta (UTC) | Tempo |
+|---|---|---|---|---|
+| Ataque 1 | 8 | 02:57:16 | 02:59:21 | 125,0 s |
+| Ataque 2 | 8 | 03:09:39 | 03:11:21 | 101,8 s |
+| Ataque 3 | 8 | 03:22:02 | 03:23:21 | 78,6 s |
+| Ação legítima | 3 | 03:34:15 | nenhum | não se aplica |
+
+**3 de 3 ataques** geraram um alerta cada, com a origem, a máquina e a conta certas. A ação legítima (3 senhas erradas e a correta) gerou findings, mas **nenhum alerta**. O logon anônimo do NetExec não apareceu em nenhuma das quatro.
+
+O tempo conta a partir do logon com sucesso. Ele soma duas esperas de até 1 minuto: a do detector, que cria os findings, e a do monitor, que os junta. O snapshot foi restaurado uma vez, antes da primeira execução, e cada ataque esperou o alerta anterior encerrar.
+
+**Casos-limite, sobre eventos já gravados.** Antes dos testes ao vivo, a condição do monitor foi aplicada a dois ataques anteriores e a dois recortes deles:
 
 | Dados | Esperado | Resultado |
 |---|---|---|
@@ -63,8 +76,6 @@ O monitor também foi executado em simulação para as 01:32 UTC e apontou um ú
 | `ANONYMOUS LOGON` | não dispara |
 | `SYSTEM` | não dispara |
 
-**Ainda não feito:** as três execuções ao vivo e a ação legítima (3 senhas erradas e a correta) com a versão atual. Tempo de detecção: `não medido`.
-
 **Primeira versão:** uma execução ao vivo, às 00:53 UTC, gerou 1 alerta às 00:55 UTC.
 
 ## 7. Falsos positivos
@@ -72,7 +83,7 @@ O monitor também foi executado em simulação para as 01:32 UTC e apontou um ú
 - **Usuário que esquece a senha** e acerta depois de 5 ou mais erros. É o caso mais provável, e a origem ajuda: costuma ser a máquina dele.
 - **Serviço ou script** com senha antiga, corrigida em seguida.
 
-A ação legítima prevista, 3 erros e um acerto, fica abaixo do limite. O recorte da tabela acima mostra isso com eventos reais, mas ainda falta executá-la.
+A ação legítima testada, 3 erros e um acerto, ficou abaixo do limite e não gerou alerta.
 
 ## 8. Resposta
 
@@ -85,5 +96,6 @@ A ação legítima prevista, 3 erros e um acerto, fica abaixo do limite. O recor
 - **Tentativas lentas:** menos de 5 falhas em 10 minutos não disparam.
 - **Várias origens:** cada IP é contado separado, então um ataque distribuído pode passar.
 - **Uma senha em muitas contas** (*password spraying*) gera poucas falhas por conta e não dispara.
+- **Alertas encerrados não ficam guardados** neste Wazuh. Cerca de 10 minutos depois do ataque, o alerta some do painel; os findings continuam.
 - **Ataque sem sucesso** não gera alerta, por escolha. As falhas continuam visíveis como findings.
 - A regra de falha só olha a rede do laboratório (`10.10.10.0/24`). Fora dele, a faixa precisa mudar.

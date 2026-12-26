@@ -42,7 +42,20 @@ Um Sigma que casa com `event.code: 13` **e** `registry.path` contendo `CurrentVe
 
 ## 6. Resultados
 
-Execuções em 24/12/2026, com todas as proteções ligadas:
+**Versão atual**, em 26/12/2026, com todas as proteções ligadas. Teste do Atomic Red Team `e55be3fd-3521-4610-9d1a-e210e42dcf05`, com a limpeza dele entre as execuções:
+
+| Execução | Início (UTC) | Quem gravou | Regra própria | Tempo |
+|---|---|---|---|---|
+| 1 | 02:56:18 | `reg.exe`, valor `Atomic Red Team` | detectado | 72,2 s |
+| 2 | 02:58:54 | idem | detectado | 36,6 s |
+| 3 | 03:01:29 | idem | detectado | 61,7 s |
+| Ação legítima | 02:52:56 | o próprio Edge, após o login | não disparou | não se aplica |
+
+**3 de 3 execuções** detectadas. Quando o Edge gravou o valor dele, a regra de fábrica `Registry Run key persistence set` disparou e a própria **não**. É esse o ganho dela.
+
+O snapshot foi restaurado uma vez, antes da primeira execução. O tempo vai do evento até o finding aparecer, com margem de 5 segundos; o detector roda a cada minuto.
+
+**Primeira versão**, em 24/12/2026, com todas as proteções ligadas:
 
 | Execução | Início (UTC) | Resultado | Regra própria | Valor em Run |
 |---|---|---|---|---|
@@ -63,11 +76,9 @@ As três foram feitas na mesma sessão do Windows, com cerca de 15 segundos entr
 | `powershell.exe` | `IncidenteRun` | dispara |
 | `powershell.exe` | `MicrosoftEdgeAutoLaunch_...` (imitando o Edge) | dispara |
 
-**Ainda não feito:** repetir as três execuções ao vivo com a versão atual.
-
 ## 7. Falsos positivos
 
-A ação legítima testada foi gravar um valor numa chave comum (fora da Run), que não é autostart e, como esperado, não gerou finding.
+As ações legítimas testadas foram a gravação do próprio Edge na chave Run e a de um valor numa chave comum, fora da Run. Nenhuma gerou finding da regra própria.
 
 O falso positivo real é **software legítimo que usa a chave Run** — muitos instaladores e aplicativos registram um valor em Run para iniciar com o Windows. A regra dispara nesses casos; a triagem olha **o que** o valor executa e **quem** o gravou.
 

@@ -41,7 +41,20 @@ Um Sigma que casa com `event.code: 1` **e** `process.name: powershell.exe` **e**
 
 ## 6. Resultados
 
-Execuções em 25/12/2026, com todas as proteções ligadas:
+**Versão atual**, em 26/12/2026, com todas as proteções ligadas. Teste do Atomic Red Team `a538de64-1c74-46ed-aa60-b995ed302598`, que usa `powershell.exe -e <base64>`:
+
+| Execução | Início (UTC) | Resultado | Regra de fábrica | Tempo |
+|---|---|---|---|---|
+| 1 | 02:57:36 | detectado | nenhuma | 54,3 s |
+| 2 | 03:00:11 | detectado | nenhuma | 19,9 s |
+| 3 | 03:02:46 | detectado | nenhuma | 45,9 s |
+| Ação legítima | 03:04:03 | não disparou | nenhuma | não se aplica |
+
+**3 de 3 execuções** detectadas, e só pela regra própria. A ação legítima foi `powershell.exe -ExecutionPolicy Bypass -Command Get-Date`, que também tem um parâmetro começando com `-e`.
+
+O snapshot foi restaurado uma vez, antes da primeira execução. O tempo vai do evento até o finding aparecer, com margem de 5 segundos; o detector roda a cada minuto.
+
+**Primeira versão**, em 25/12/2026, com todas as proteções ligadas:
 
 | Execução | Início (UTC) | Resultado | Regra própria | Comando |
 |---|---|---|---|---|
@@ -64,11 +77,9 @@ As três foram feitas na mesma sessão do Windows, com cerca de 15 segundos entr
 | `powershell.exe -ExecutionPolicy Bypass -Command Get-Date` | não dispara |
 | `powershell.exe -NoProfile -File C:\lab\x.ps1` | não dispara |
 
-**Ainda não feito:** repetir as três execuções ao vivo com a versão atual.
-
 ## 7. Falsos positivos
 
-A ação legítima testada foi um comando PowerShell **normal**, que não gerou finding.
+As ações legítimas testadas foram comandos PowerShell **sem codificação**, inclusive um com `-ExecutionPolicy Bypass`. Nenhuma gerou finding.
 
 Falsos positivos reais são **raros** aqui: comando codificado quase sempre indica tentativa de esconder algo. Alguns instaladores e ferramentas de automação usam `-EncodedCommand` legitimamente — nesses casos, decodificar o Base64 e olhar o processo pai resolve a triagem. É a detecção com **melhor relação sinal/ruído** deste conjunto.
 
